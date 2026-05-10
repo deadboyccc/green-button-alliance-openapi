@@ -1,0 +1,44 @@
+description: >-
+  OK - Returns an Atom feed containing a collection of Customer entries.
+content:
+  application/atom+xml:
+    schema:
+      $ref: '../schemas/AtomFeed.yaml'
+    examples:
+      CustomerFeed:
+        summary: A feed containing Customer resources
+        value: |
+          <feed xmlns="http://www.w3.org/2005/Atom">
+            <id>urn:uuid:b47f3a45-8d21-5c19-a3d2-7f1e4b9c6a08</id>
+            <link rel="self" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/RetailCustomer/407607/Customer" type="cust-feed/Customer"/>
+            <title>Customer</title>
+            <updated>2023-10-20T17:57:21.627755Z</updated>
+            <entry>
+              <id>urn:uuid:6c6d986b-bae0-54c9-b20c-f63b5fa9de56</id>
+              <link rel="self" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/RetailCustomer/407607/Customer/24c95599-8b3a-5e4f-9ac4-70c2a0d9646e" type="cust-entry/Customer"/>
+              <link rel="up" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/RetailCustomer/407607/Customer" type="cust-feed/Customer"/>
+              <link rel="related" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/RetailCustomer/407607/Customer/24c95599-8b3a-5e4f-9ac4-70c2a0d9646e/CustomerAccount" type="cust-feed/CustomerAccount"/>
+              <link rel="related" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/LocalTimeParameters/TIMEZONE_407607_1455265" type="cust-entry/LocalTimeParameters"/>
+              <title>Customer</title>
+              <published>2023-10-20T17:56:19.660350Z</published>
+              <updated>2023-10-20T17:57:21.627755Z</updated>
+              <content>
+                <Customer xmlns="http://naesb.org/espi/customer">
+                  <Organisation>
+                    <streetAddress>
+                      <streetDetail>
+                        <addressGeneral>200 SECOND AVE</addressGeneral>
+                      </streetDetail>
+                      <townDetail>
+                        <name>OLDCASTLE</name>
+                        <stateOrProvince>ON</stateOrProvince>
+                      </townDetail>
+                      <postalCode>N9V 2T7</postalCode>
+                    </streetAddress>
+                  </Organisation>
+                  <kind>other</kind>
+                  <customerName>JOHN DOE</customerName>
+                </Customer>
+              </content>
+            </entry>
+          </feed>

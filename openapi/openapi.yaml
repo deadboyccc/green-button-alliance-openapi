@@ -1,0 +1,581 @@
+openapi: 3.0.0
+info:
+  title: Green Button ESPI API
+  version: 1.1.0
+  description: >
+    The Green Button Energy Services Provider Interface (ESPI) API provides
+    RESTful access to energy usage data and retail customer information following
+    the NAESB REQ.21 ESPI standard. This API enables Data Custodians and Third
+    Party Applications to exchange both energy usage information and customer/billing
+    data using Atom-formatted XML feeds.
+
+
+    **Interactive API Explorer:** Try out the API using [Swagger UI](./swagger/)
+
+
+    All resources are returned as Atom feeds (collections) or Atom entries
+    (individual resources) using the `application/atom+xml` content type.
+    The ESPI data elements are embedded within the Atom `<content>` element
+    using either the `http://naesb.org/espi` XML namespace (energy data) or
+    the `http://naesb.org/espi/customer` XML namespace (customer/billing data).
+
+
+    **Note:** Customer resources contain Personally Identifiable Information (PII)
+    and use a separate namespace (`http://naesb.org/espi/customer`). They cannot be
+    retrieved in the same request as energy usage data.
+
+
+    # Authentication
+
+
+    This API uses OAuth 2.0 for authentication and authorization. Access
+    tokens are obtained through the standard OAuth 2.0 authorization code
+    flow or client credentials flow. The Bearer token must be provided in
+    the HTTP Authorization header for all API requests.
+
+
+    # Resource Hierarchy
+
+
+    The ESPI data model follows this hierarchy:
+
+    - **Subscription** > **UsagePoint** > **MeterReading** > **IntervalBlock**
+
+    - **UsagePoint** > **ElectricPowerQualitySummary**
+
+    - **UsagePoint** > **UsageSummary**
+
+    - **MeterReading** > **ReadingType** (referenced)
+
+    - **LocalTimeParameters** (standalone)
+
+
+    # Data Custodian vs Subscription Endpoints
+
+
+    Resources can be accessed through two patterns:
+
+    - **Data Custodian endpoints** (`/espi/1_1/resource/{Resource}`) - Used with
+      a `data_custodian_access_token` for administrative access to all resources.
+
+    - **Subscription endpoints** (`/espi/1_1/resource/Subscription/{subscriptionId}/...`) -
+      Used with a customer `access_token` for scoped access to authorized resources.
+  contact:
+    name: Green Button Alliance
+    url: https://www.greenbuttonalliance.org
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  x-logo:
+    url: 'https://www.greenbuttonalliance.org/assets/logo.png'
+    altText: Green Button Alliance logo
+externalDocs:
+  description: Green Button Alliance Developer Resources
+  url: 'https://www.greenbuttonalliance.org'
+tags:
+  - name: ApplicationInformation
+    description: >-
+      Operations for managing Third Party Application registration
+      information with the Data Custodian.
+  - name: Authorization
+    description: >-
+      Operations for managing OAuth 2.0 authorizations that grant Third
+      Party Applications access to energy usage data.
+  - name: Batch
+    description: >-
+      Batch operations for bulk data transfer, subscription feeds, and
+      Green Button Download My Data / Connect My Data flows.
+  - name: UsagePoint
+    description: >-
+      Operations for accessing Usage Points, which represent logical points
+      on the network where energy consumption or production is measured.
+  - name: MeterReading
+    description: >-
+      Operations for accessing Meter Readings, which represent sets of
+      values obtained from a meter.
+  - name: IntervalBlock
+    description: >-
+      Operations for accessing Interval Blocks, which contain time
+      sequences of interval readings for a specific ReadingType.
+  - name: ReadingType
+    description: >-
+      Operations for accessing Reading Types, which describe the
+      characteristics of meter readings.
+  - name: LocalTimeParameters
+    description: >-
+      Operations for accessing Local Time Parameters, which describe
+      timezone and daylight savings time configuration.
+  - name: ElectricPowerQualitySummary
+    description: >-
+      Operations for accessing Electric Power Quality Summaries, which
+      provide power quality event information.
+  - name: UsageSummary
+    description: >-
+      Operations for accessing Usage Summaries, which provide aggregated
+      usage and billing information for specific time periods.
+  - name: ServiceStatus
+    description: >-
+      Operations for checking the current status of the Data Custodian
+      Resource Server.
+  - name: Customer
+    description: >-
+      Operations for accessing Customer resources, which represent organizations
+      receiving services from a service supplier (PII-containing).
+  - name: CustomerAccount
+    description: >-
+      Operations for accessing Customer Account resources, which contain billing
+      and payment information (PII-containing).
+  - name: CustomerAgreement
+    description: >-
+      Operations for accessing Customer Agreement resources, which define service
+      terms at specific locations (PII-containing).
+  - name: ServiceLocation
+    description: >-
+      Operations for accessing Service Location resources, which represent physical
+      premises where service is provided (PII-containing).
+  - name: ServiceSupplier
+    description: >-
+      Operations for accessing Service Supplier resources, which represent utility
+      or energy service providers.
+  - name: EndDevice
+    description: >-
+      Operations for accessing End Device resources, which represent metering and
+      load management devices.
+  - name: Meter
+    description: >-
+      Operations for accessing Meter resources, which represent physical metering
+      assets at usage points.
+  - name: Statement
+    description: >-
+      Operations for accessing Statement resources, which represent billing
+      statements for services provided (PII-containing).
+  - name: ProgramDateIdMappings
+    description: >-
+      Operations for accessing Program Date ID Mappings, which contain customer
+      energy efficiency program enrollments.
+x-tagGroups:
+  - name: OAuth Resources
+    tags:
+      - ApplicationInformation
+      - Authorization
+  - name: Batch Operations
+    tags:
+      - Batch
+  - name: Energy Usage Data
+    tags:
+      - UsagePoint
+      - MeterReading
+      - IntervalBlock
+      - ReadingType
+  - name: Summaries
+    tags:
+      - ElectricPowerQualitySummary
+      - UsageSummary
+  - name: Configuration
+    tags:
+      - LocalTimeParameters
+      - ServiceStatus
+  - name: Customer Data
+    tags:
+      - Customer
+      - CustomerAccount
+      - CustomerAgreement
+      - ServiceLocation
+      - ServiceSupplier
+      - EndDevice
+      - Meter
+      - Statement
+      - ProgramDateIdMappings
+servers:
+  - url: https://sandbox.greenbuttonalliance.org:8443/DataCustodian
+    description: Green Button Alliance Sandbox Server
+paths:
+  # ApplicationInformation
+  '/espi/1_1/resource/ApplicationInformation':
+    $ref: 'paths/ApplicationInformation.yaml'
+  '/espi/1_1/resource/ApplicationInformation/{applicationInformationId}':
+    $ref: 'paths/ApplicationInformation_{applicationInformationId}.yaml'
+
+  # Authorization
+  '/espi/1_1/resource/Authorization':
+    $ref: 'paths/Authorization.yaml'
+  '/espi/1_1/resource/Authorization/{authorizationId}':
+    $ref: 'paths/Authorization_{authorizationId}.yaml'
+
+  # Batch Operations
+  '/espi/1_1/resource/Batch/Bulk/{bulkId}':
+    $ref: 'paths/Batch_Bulk_{bulkId}.yaml'
+  '/espi/1_1/resource/Batch/Subscription/{subscriptionId}':
+    $ref: 'paths/Batch_Subscription_{subscriptionId}.yaml'
+  '/espi/1_1/resource/Batch/RetailCustomer/{retailCustomerId}/UsagePoint':
+    $ref: 'paths/Batch_RetailCustomer_{retailCustomerId}_UsagePoint.yaml'
+  '/espi/1_1/resource/Batch/Subscription/{subscriptionId}/UsagePoint/{usagePointId}':
+    $ref: 'paths/Batch_Subscription_{subscriptionId}_UsagePoint_{usagePointId}.yaml'
+
+  # UsagePoint - Data Custodian level
+  '/espi/1_1/resource/UsagePoint':
+    $ref: 'paths/UsagePoint.yaml'
+  '/espi/1_1/resource/UsagePoint/{usagePointId}':
+    $ref: 'paths/UsagePoint_{usagePointId}.yaml'
+
+  # UsagePoint - Subscription scoped
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint.yaml'
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}.yaml'
+
+  # MeterReading - Data Custodian level
+  '/espi/1_1/resource/MeterReading':
+    $ref: 'paths/MeterReading.yaml'
+  '/espi/1_1/resource/MeterReading/{meterReadingId}':
+    $ref: 'paths/MeterReading_{meterReadingId}.yaml'
+
+  # MeterReading - Subscription scoped
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}/MeterReading':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}_MeterReading.yaml'
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}/MeterReading/{meterReadingId}':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}_MeterReading_{meterReadingId}.yaml'
+
+  # IntervalBlock - Data Custodian level
+  '/espi/1_1/resource/IntervalBlock':
+    $ref: 'paths/IntervalBlock.yaml'
+  '/espi/1_1/resource/IntervalBlock/{intervalBlockId}':
+    $ref: 'paths/IntervalBlock_{intervalBlockId}.yaml'
+
+  # IntervalBlock - Subscription scoped
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}/MeterReading/{meterReadingId}/IntervalBlock':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}_MeterReading_{meterReadingId}_IntervalBlock.yaml'
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}/MeterReading/{meterReadingId}/IntervalBlock/{intervalBlockId}':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}_MeterReading_{meterReadingId}_IntervalBlock_{intervalBlockId}.yaml'
+
+  # ReadingType
+  '/espi/1_1/resource/ReadingType':
+    $ref: 'paths/ReadingType.yaml'
+  '/espi/1_1/resource/ReadingType/{readingTypeId}':
+    $ref: 'paths/ReadingType_{readingTypeId}.yaml'
+
+  # LocalTimeParameters
+  '/espi/1_1/resource/LocalTimeParameters':
+    $ref: 'paths/LocalTimeParameters.yaml'
+  '/espi/1_1/resource/LocalTimeParameters/{localTimeParameterId}':
+    $ref: 'paths/LocalTimeParameters_{localTimeParameterId}.yaml'
+
+  # ElectricPowerQualitySummary - Subscription scoped
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}/ElectricPowerQualitySummary':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}_ElectricPowerQualitySummary.yaml'
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}/ElectricPowerQualitySummary/{electricPowerQualitySummaryId}':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}_ElectricPowerQualitySummary_{electricPowerQualitySummaryId}.yaml'
+
+  # UsageSummary - Subscription scoped
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}/UsageSummary':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}_UsageSummary.yaml'
+  '/espi/1_1/resource/Subscription/{subscriptionId}/UsagePoint/{usagePointId}/UsageSummary/{usageSummaryId}':
+    $ref: 'paths/Subscription_{subscriptionId}_UsagePoint_{usagePointId}_UsageSummary_{usageSummaryId}.yaml'
+
+  # ServiceStatus
+  '/espi/1_1/resource/ReadServiceStatus':
+    $ref: 'paths/ReadServiceStatus.yaml'
+
+  # Customer Resources - Data Custodian Access
+  '/espi/1_1/resource/Customer':
+    $ref: 'paths/Customer.yaml'
+  '/espi/1_1/resource/Customer/{customerId}':
+    $ref: 'paths/Customer_{customerId}.yaml'
+  '/espi/1_1/resource/CustomerAccount':
+    $ref: 'paths/CustomerAccount.yaml'
+  '/espi/1_1/resource/CustomerAccount/{customerAccountId}':
+    $ref: 'paths/CustomerAccount_{customerAccountId}.yaml'
+  '/espi/1_1/resource/CustomerAgreement':
+    $ref: 'paths/CustomerAgreement.yaml'
+  '/espi/1_1/resource/CustomerAgreement/{customerAgreementId}':
+    $ref: 'paths/CustomerAgreement_{customerAgreementId}.yaml'
+  '/espi/1_1/resource/ServiceLocation':
+    $ref: 'paths/ServiceLocation.yaml'
+  '/espi/1_1/resource/ServiceLocation/{serviceLocationId}':
+    $ref: 'paths/ServiceLocation_{serviceLocationId}.yaml'
+  '/espi/1_1/resource/EndDevice':
+    $ref: 'paths/EndDevice.yaml'
+  '/espi/1_1/resource/EndDevice/{endDeviceId}':
+    $ref: 'paths/EndDevice_{endDeviceId}.yaml'
+  '/espi/1_1/resource/Meter':
+    $ref: 'paths/Meter.yaml'
+  '/espi/1_1/resource/Meter/{meterId}':
+    $ref: 'paths/Meter_{meterId}.yaml'
+  '/espi/1_1/resource/ServiceSupplier':
+    $ref: 'paths/ServiceSupplier.yaml'
+  '/espi/1_1/resource/ServiceSupplier/{serviceSupplierId}':
+    $ref: 'paths/ServiceSupplier_{serviceSupplierId}.yaml'
+  '/espi/1_1/resource/Statement':
+    $ref: 'paths/Statement.yaml'
+  '/espi/1_1/resource/Statement/{statementId}':
+    $ref: 'paths/Statement_{statementId}.yaml'
+  '/espi/1_1/resource/ProgramDateIdMappings':
+    $ref: 'paths/ProgramDateIdMappings.yaml'
+  '/espi/1_1/resource/ProgramDateIdMappings/{programDateIdMappingsId}':
+    $ref: 'paths/ProgramDateIdMappings_{programDateIdMappingsId}.yaml'
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: >-
+        OAuth 2.0 authorization for accessing Green Button ESPI resources.
+
+
+        **Supported Flows:**
+
+        - **Authorization Code** - Used by Third Party Applications to access
+          customer-authorized resources
+
+        - **Client Credentials** - Used by Data Custodians for administrative
+          access to all resources
+
+
+        **Function Blocks (Scopes):**
+
+        The Green Button API uses ESPI Function Blocks to define access scopes.
+        Function blocks are specified in the format `FB=X_Y_Z` where each number
+        represents a specific capability:
+
+        - FB_1: Provide Subscription
+
+        - FB_3: Provide Usage Point List
+
+        - FB_4: Provide Usage Point
+
+        - FB_5: Provide Reading Type
+
+        - FB_8: Provide Meter Reading
+
+        - FB_13: Provide Interval Block
+
+        - FB_14: Provide Electric Power Quality Summary
+
+        - FB_15: Provide Electric Power Usage Summary
+
+        - FB_18: Provide Local Time Parameters
+
+        - FB_19: Provide Application Information
+
+        - FB_31: Provide Authorization
+
+        - FB_32: Provide Service Status
+
+        - FB_33: Provide Usage Points (Data Custodian)
+
+        - FB_34: Provide Batch Subscription
+
+        - FB_35: Provide Batch Bulk
+
+        - FB_37: Provide Batch RetailCustomer UsagePoint
+
+        - FB_39: Provide Batch Subscription UsagePoint
+
+        - FB_50-58: Provide Customer Resources
+      flows:
+        authorizationCode:
+          authorizationUrl: https://sandbox.greenbuttonalliance.org:8443/DataCustodian/oauth/authorize
+          tokenUrl: https://sandbox.greenbuttonalliance.org:8443/DataCustodian/oauth/token
+          scopes:
+            'FB=1_3_4_5_8_13_14_15_18_19_31_32_33_34_35_37_39_50_51_52_53_54_55_56_57_58': Full Green Button scope with customer resources
+            'FB=1_3_4_5_8_13_14_15_18_19_31_32_33_34_35_37_39': Full Green Button scope (energy only)
+            'FB=4_5_8_13_14_15': Usage data and summaries
+            'FB=50_51_52_53_54_55_56_57_58': Customer and billing data
+        clientCredentials:
+          tokenUrl: https://sandbox.greenbuttonalliance.org:8443/DataCustodian/oauth/token
+          scopes:
+            'FB=1_3_4_5_8_13_14_15_18_19_31_32_33_34_35_37_39_50_51_52_53_54_55_56_57_58': Full Green Button scope with customer resources
+            'FB=1_3_4_5_8_13_14_15_18_19_31_32_33_34_35_37_39': Full Green Button scope (energy only)
+            'FB=4_5_8_13_14_15': Usage data and summaries
+            'FB=50_51_52_53_54_55_56_57_58': Customer and billing data
+  parameters:
+    published-max:
+      $ref: 'components/parameters/published-max.yaml'
+    published-min:
+      $ref: 'components/parameters/published-min.yaml'
+    updated-max:
+      $ref: 'components/parameters/updated-max.yaml'
+    updated-min:
+      $ref: 'components/parameters/updated-min.yaml'
+    max-results:
+      $ref: 'components/parameters/max-results.yaml'
+    start-index:
+      $ref: 'components/parameters/start-index.yaml'
+    depth:
+      $ref: 'components/parameters/depth.yaml'
+  schemas:
+    AtomFeed:
+      $ref: 'components/schemas/AtomFeed.yaml'
+    AtomEntry:
+      $ref: 'components/schemas/AtomEntry.yaml'
+    AtomLink:
+      $ref: 'components/schemas/AtomLink.yaml'
+    ApplicationInformation:
+      $ref: 'components/schemas/ApplicationInformation.yaml'
+    Authorization:
+      $ref: 'components/schemas/Authorization.yaml'
+    UsagePoint:
+      $ref: 'components/schemas/UsagePoint.yaml'
+    MeterReading:
+      $ref: 'components/schemas/MeterReading.yaml'
+    ReadingType:
+      $ref: 'components/schemas/ReadingType.yaml'
+    IntervalBlock:
+      $ref: 'components/schemas/IntervalBlock.yaml'
+    IntervalReading:
+      $ref: 'components/schemas/IntervalReading.yaml'
+    ElectricPowerQualitySummary:
+      $ref: 'components/schemas/ElectricPowerQualitySummary.yaml'
+    UsageSummary:
+      $ref: 'components/schemas/UsageSummary.yaml'
+    LocalTimeParameters:
+      $ref: 'components/schemas/LocalTimeParameters.yaml'
+    ServiceStatus:
+      $ref: 'components/schemas/ServiceStatus.yaml'
+    DateTimeInterval:
+      $ref: 'components/schemas/DateTimeInterval.yaml'
+    SummaryMeasurement:
+      $ref: 'components/schemas/SummaryMeasurement.yaml'
+    LineItem:
+      $ref: 'components/schemas/LineItem.yaml'
+    Customer:
+      $ref: 'components/schemas/Customer.yaml'
+    CustomerAccount:
+      $ref: 'components/schemas/CustomerAccount.yaml'
+    CustomerAgreement:
+      $ref: 'components/schemas/CustomerAgreement.yaml'
+    ServiceLocation:
+      $ref: 'components/schemas/ServiceLocation.yaml'
+    EndDevice:
+      $ref: 'components/schemas/EndDevice.yaml'
+    Meter:
+      $ref: 'components/schemas/Meter.yaml'
+    ServiceSupplier:
+      $ref: 'components/schemas/ServiceSupplier.yaml'
+    Statement:
+      $ref: 'components/schemas/Statement.yaml'
+    ProgramDateIdMappings:
+      $ref: 'components/schemas/ProgramDateIdMappings.yaml'
+    Organisation:
+      $ref: 'components/schemas/Organisation.yaml'
+    StreetAddress:
+      $ref: 'components/schemas/StreetAddress.yaml'
+    StreetDetail:
+      $ref: 'components/schemas/StreetDetail.yaml'
+    TownDetail:
+      $ref: 'components/schemas/TownDetail.yaml'
+    TelephoneNumber:
+      $ref: 'components/schemas/TelephoneNumber.yaml'
+    ElectronicAddress:
+      $ref: 'components/schemas/ElectronicAddress.yaml'
+    Document:
+      $ref: 'components/schemas/Document.yaml'
+    Agreement:
+      $ref: 'components/schemas/Agreement.yaml'
+    Asset:
+      $ref: 'components/schemas/Asset.yaml'
+    Location:
+      $ref: 'components/schemas/Location.yaml'
+    PositionPoint:
+      $ref: 'components/schemas/PositionPoint.yaml'
+    Status:
+      $ref: 'components/schemas/Status.yaml'
+    Priority:
+      $ref: 'components/schemas/Priority.yaml'
+    LifecycleDate:
+      $ref: 'components/schemas/LifecycleDate.yaml'
+    AcceptanceTest:
+      $ref: 'components/schemas/AcceptanceTest.yaml'
+    MeterMultiplier:
+      $ref: 'components/schemas/MeterMultiplier.yaml'
+    AccountNotification:
+      $ref: 'components/schemas/AccountNotification.yaml'
+    DemandResponseProgram:
+      $ref: 'components/schemas/DemandResponseProgram.yaml'
+    ProgramDate:
+      $ref: 'components/schemas/ProgramDate.yaml'
+    ProgramDateIdMapping:
+      $ref: 'components/schemas/ProgramDateIdMapping.yaml'
+    StatementRef:
+      $ref: 'components/schemas/StatementRef.yaml'
+    PricingStructure:
+      $ref: 'components/schemas/PricingStructure.yaml'
+    BatchItemInfo:
+      $ref: 'components/schemas/BatchItemInfo.yaml'
+  responses:
+    AtomFeed:
+      $ref: 'components/responses/AtomFeed.yaml'
+    AtomEntry:
+      $ref: 'components/responses/AtomEntry.yaml'
+    AtomFeed_ApplicationInformation:
+      $ref: 'components/responses/AtomFeed_ApplicationInformation.yaml'
+    AtomEntry_ApplicationInformation:
+      $ref: 'components/responses/AtomEntry_ApplicationInformation.yaml'
+    AtomFeed_Authorization:
+      $ref: 'components/responses/AtomFeed_Authorization.yaml'
+    AtomEntry_Authorization:
+      $ref: 'components/responses/AtomEntry_Authorization.yaml'
+    AtomFeed_UsagePoint:
+      $ref: 'components/responses/AtomFeed_UsagePoint.yaml'
+    AtomEntry_UsagePoint:
+      $ref: 'components/responses/AtomEntry_UsagePoint.yaml'
+    AtomFeed_MeterReading:
+      $ref: 'components/responses/AtomFeed_MeterReading.yaml'
+    AtomEntry_MeterReading:
+      $ref: 'components/responses/AtomEntry_MeterReading.yaml'
+    AtomFeed_ReadingType:
+      $ref: 'components/responses/AtomFeed_ReadingType.yaml'
+    AtomEntry_ReadingType:
+      $ref: 'components/responses/AtomEntry_ReadingType.yaml'
+    AtomFeed_IntervalBlock:
+      $ref: 'components/responses/AtomFeed_IntervalBlock.yaml'
+    AtomEntry_IntervalBlock:
+      $ref: 'components/responses/AtomEntry_IntervalBlock.yaml'
+    AtomFeed_LocalTimeParameters:
+      $ref: 'components/responses/AtomFeed_LocalTimeParameters.yaml'
+    AtomEntry_LocalTimeParameters:
+      $ref: 'components/responses/AtomEntry_LocalTimeParameters.yaml'
+    AtomFeed_ElectricPowerQualitySummary:
+      $ref: 'components/responses/AtomFeed_ElectricPowerQualitySummary.yaml'
+    AtomEntry_ElectricPowerQualitySummary:
+      $ref: 'components/responses/AtomEntry_ElectricPowerQualitySummary.yaml'
+    AtomFeed_UsageSummary:
+      $ref: 'components/responses/AtomFeed_UsageSummary.yaml'
+    AtomEntry_UsageSummary:
+      $ref: 'components/responses/AtomEntry_UsageSummary.yaml'
+    AtomFeed_Customer:
+      $ref: 'components/responses/AtomFeed_Customer.yaml'
+    AtomEntry_Customer:
+      $ref: 'components/responses/AtomEntry_Customer.yaml'
+    AtomFeed_CustomerAccount:
+      $ref: 'components/responses/AtomFeed_CustomerAccount.yaml'
+    AtomEntry_CustomerAccount:
+      $ref: 'components/responses/AtomEntry_CustomerAccount.yaml'
+    AtomFeed_CustomerAgreement:
+      $ref: 'components/responses/AtomFeed_CustomerAgreement.yaml'
+    AtomEntry_CustomerAgreement:
+      $ref: 'components/responses/AtomEntry_CustomerAgreement.yaml'
+    AtomFeed_ServiceLocation:
+      $ref: 'components/responses/AtomFeed_ServiceLocation.yaml'
+    AtomEntry_ServiceLocation:
+      $ref: 'components/responses/AtomEntry_ServiceLocation.yaml'
+    AtomFeed_EndDevice:
+      $ref: 'components/responses/AtomFeed_EndDevice.yaml'
+    AtomEntry_EndDevice:
+      $ref: 'components/responses/AtomEntry_EndDevice.yaml'
+    AtomFeed_Meter:
+      $ref: 'components/responses/AtomFeed_Meter.yaml'
+    AtomEntry_Meter:
+      $ref: 'components/responses/AtomEntry_Meter.yaml'
+    AtomFeed_ServiceSupplier:
+      $ref: 'components/responses/AtomFeed_ServiceSupplier.yaml'
+    AtomEntry_ServiceSupplier:
+      $ref: 'components/responses/AtomEntry_ServiceSupplier.yaml'
+    AtomFeed_Statement:
+      $ref: 'components/responses/AtomFeed_Statement.yaml'
+    AtomEntry_Statement:
+      $ref: 'components/responses/AtomEntry_Statement.yaml'
+    AtomFeed_ProgramDateIdMappings:
+      $ref: 'components/responses/AtomFeed_ProgramDateIdMappings.yaml'
+    AtomEntry_ProgramDateIdMappings:
+      $ref: 'components/responses/AtomEntry_ProgramDateIdMappings.yaml'

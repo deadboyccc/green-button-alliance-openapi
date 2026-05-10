@@ -1,0 +1,20 @@
+{
+  "name": "acme-api",
+  "version": "1.0.0",
+  "dependencies": {
+    "@redocly/cli": "^2.16.0"
+  },
+  "private": true,
+  "scripts": {
+    "start": "redocly preview openapi/openapi.yaml",
+    "start:swagger": "npx http-server dist -p 8081",
+    "build": "npm run build:redocly && npm run build:swagger",
+    "build:redocly": "redocly build-docs openapi/openapi.yaml -o dist/index.html",
+    "build:swagger": "npm run bundle && node scripts/build-swagger.js",
+    "bundle": "redocly bundle openapi/openapi.yaml -o dist/openapi.json",
+    "test": "redocly lint"
+  },
+  "devDependencies": {
+    "swagger-ui-dist": "^5.31.0"
+  }
+}

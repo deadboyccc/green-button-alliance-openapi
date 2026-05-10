@@ -1,0 +1,58 @@
+# See https://redocly.com/docs/cli/configuration/ for more information.
+apis:
+  greenbutton@v1.1:
+    root: openapi/openapi.yaml
+extends:
+  - recommended
+rules:
+  no-unused-components: error
+  no-server-example.com: off
+  struct: error
+  # XML string examples for application/atom+xml cannot be validated against
+  # JSON object schemas; these warnings are expected false positives.
+  no-invalid-media-type-examples:
+    severity: off
+
+openapi:
+  htmlTemplate: ./docs/index.html
+  theme:
+    colors:
+      primary:
+        main: "#10a54a"  # Green Button green
+      success:
+        main: "#10a54a"
+      warning:
+        main: "#f39c12"
+      error:
+        main: "#e74c3c"
+      text:
+        primary: "#263238"
+        secondary: "#5f6c72"
+      http:
+        get: "#10a54a"
+        post: "#3498db"
+        put: "#f39c12"
+        delete: "#e74c3c"
+    typography:
+      fontSize: "16px"
+      fontFamily: '"Open Sans", sans-serif'
+      headings:
+        fontFamily: '"Montserrat", sans-serif'
+        fontWeight: "600"
+      code:
+        fontSize: "14px"
+        fontFamily: '"Source Code Pro", monospace'
+    sidebar:
+      backgroundColor: "#fafafa"
+      textColor: "#263238"
+      activeTextColor: "#10a54a"
+    rightPanel:
+      backgroundColor: "#263238"
+      textColor: "#ffffff"
+  generateCodeSamples:
+    languages:  # Array of language config objects; indicates in which languages to generate code samples.
+      - lang: curl
+      - lang: Node.js
+      - lang: JavaScript
+      - lang: PHP
+      - lang: Python

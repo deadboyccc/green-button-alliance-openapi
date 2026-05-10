@@ -1,0 +1,37 @@
+description: >-
+  OK - Returns an Atom entry containing a single CustomerAccount resource.
+content:
+  application/atom+xml:
+    schema:
+      $ref: '../schemas/AtomEntry.yaml'
+    examples:
+      CustomerAccountEntry:
+        summary: A single CustomerAccount entry
+        value: |
+          <entry xmlns="http://www.w3.org/2005/Atom">
+            <id>urn:uuid:118b34f4-64ab-5242-8ec9-bd2c6c2ae002</id>
+            <link rel="self" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/RetailCustomer/407607/Customer/24c95599-8b3a-5e4f-9ac4-70c2a0d9646e/CustomerAccount/8e4ef00e-4122-5a90-99f7-3c4f9f6c14fe" type="cust-entry/CustomerAccount"/>
+            <link rel="up" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/RetailCustomer/407607/Customer/24c95599-8b3a-5e4f-9ac4-70c2a0d9646e/CustomerAccount" type="cust-feed/CustomerAccount"/>
+            <link rel="related" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/RetailCustomer/407607/Customer/24c95599-8b3a-5e4f-9ac4-70c2a0d9646e/CustomerAccount/8e4ef00e-4122-5a90-99f7-3c4f9f6c14fe/CustomerAgreement" type="cust-feed/CustomerAgreement"/>
+            <link rel="related" href="https://data.greenbuttonconnect.org/DataCustodian/espi/1_1/resource/RetailCustomer/407607/Customer/24c95599-8b3a-5e4f-9ac4-70c2a0d9646e" type="cust-entry/Customer"/>
+            <title>CustomerAccount</title>
+            <published>2023-10-20T17:56:19.660350Z</published>
+            <updated>2023-10-20T17:57:21.627755Z</updated>
+            <content>
+              <CustomerAccount xmlns="http://naesb.org/espi/customer">
+                <contactInfo>
+                  <streetAddress>
+                    <streetDetail>
+                      <addressGeneral>200 SECOND AVE</addressGeneral>
+                    </streetDetail>
+                    <townDetail>
+                      <name>OLDCASTLE</name>
+                      <stateOrProvince>ON</stateOrProvince>
+                    </townDetail>
+                    <postalCode>N9V 2T7</postalCode>
+                  </streetAddress>
+                </contactInfo>
+                <accountId>30000000-00</accountId>
+              </CustomerAccount>
+            </content>
+          </entry>
